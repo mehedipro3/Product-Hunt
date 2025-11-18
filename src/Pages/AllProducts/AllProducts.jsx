@@ -22,12 +22,18 @@ const AllProducts = () => {
       });
   }, []);
 
-  // Filter products by search term (tags or name)
-  const filteredProducts = products.filter((product) =>
-    product.tags?.some((tag) =>
-      tag.toLowerCase().includes(searchTerm.toLowerCase())
-    ) ||
-    product.name.toLowerCase().includes(searchTerm.toLowerCase())
+  // ✅ Only accepted products
+  const acceptedProducts = products.filter(
+    (product) => product.status === "accepted"
+  );
+
+  // ✅ Search filter on accepted products
+  const filteredProducts = acceptedProducts.filter(
+    (product) =>
+      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.tags?.some((tag) =>
+        tag.toLowerCase().includes(searchTerm.toLowerCase())
+      )
   );
 
   // Pagination logic

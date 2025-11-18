@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const Banner = () => {
@@ -36,13 +36,19 @@ const Banner = () => {
           Discover the Innovation of Tomorrow
         </h1>
         <p className="text-lg md:text-xl mb-6 max-w-2xl mx-auto drop-shadow-md">
-          Dive into the latest web apps, AI tools, and software that makers and enthusiasts just can’t stop talking about.
+          Dive into the latest web apps, AI tools, and software that makers and
+          enthusiasts just can’t stop talking about.
         </p>
         <div className="flex flex-wrap gap-4 justify-center">
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-md font-semibold transition-shadow shadow-md hover:shadow-lg">
-            Explore Now
-          </button>
-          <Link to={"/dashboard/addProducts"} className="border border-white hover:bg-white hover:text-gray-900 px-5 py-3 rounded-md font-semibold transition-shadow shadow-md hover:shadow-lg">
+          <Link to={"/products"}>
+            <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-md font-semibold transition-shadow shadow-md hover:shadow-lg">
+              Explore Now
+            </button>
+          </Link>
+          <Link
+            to={"/products"}
+            className="border border-white hover:bg-white hover:text-gray-900 px-5 py-3 rounded-md font-semibold transition-shadow shadow-md hover:shadow-lg"
+          >
             Submit Your Product
           </Link>
         </div>

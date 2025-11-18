@@ -50,7 +50,7 @@ const AddProduct = () => {
         category: data.category,
         votes: 0,
         owner: {
-          name: user?.displayName || "Anonymous",
+          name: "Admin",
           email: user?.email || "unknown",
           profileImage:
             user?.photoURL || "https://i.ibb.co/3Y7cN7t/charlie-profile.jpg",

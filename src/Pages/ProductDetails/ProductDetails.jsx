@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -15,6 +15,7 @@ const ProductDetails = () => {
   const [comment, setComment] = useState("");
   const [reviews, setReviews] = useState([]);
   const [hasVoted, setHasVoted] = useState(false);
+  const [hasReviewed, setHasReviewed] = useState(false);
 
   // Fetch product details
   useEffect(() => {
@@ -23,6 +24,15 @@ const ProductDetails = () => {
       .then((data) => {
         setProduct(data);
         setReviews(data.reviews || []);
+
+        //Prevent here because exists here
+        if (user) {
+          const alreadyReviewed = data.reviews?.some(
+            (rev) => rev.user === user.email
+          );
+          setHasReviewed(alreadyReviewed);
+        }
+
         if (user && data.votedUsers?.includes(user.email)) {
           setHasVoted(true);
         }
@@ -34,11 +44,12 @@ const ProductDetails = () => {
   // Calculate average rating
   const avgRating = reviews.length
     ? (
-        reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+        reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
+        reviews.length
       ).toFixed(1)
     : "0.0";
 
-  // ✅ Handle Vote
+  //  Handle Vote
   const handleVote = () => {
     if (!user) {
       return Swal.fire("Login Required", "Please login to vote", "warning");
@@ -61,13 +72,28 @@ const ProductDetails = () => {
       });
   };
 
-  // ✅ Handle Review
+  // Handle Review
   const handleReviewSubmit = () => {
     if (!user) {
-      return Swal.fire("Login Required", "Please login to add a review", "warning");
+      return Swal.fire(
+        "Login Required",
+        "Please login to add a review",
+        "warning"
+      );
+    }
+    if (hasReviewed) {
+      return Swal.fire(
+        "Not Allowed",
+        "You already submitted a review.",
+        "info"
+      );
     }
     if (!rating || !comment.trim()) {
-      return Swal.fire("Missing Info", "Please add rating & comment", "warning");
+      return Swal.fire(
+        "Missing Info",
+        "Please add rating & comment",
+        "warning"
+      );
     }
 
     const newReview = { rating, comment, user: user.email };
@@ -83,9 +109,16 @@ const ProductDetails = () => {
           setReviews((prev) => [...prev, newReview]);
           setRating(0);
           setComment("");
+          setHasReviewed(true);
           Swal.fire("Thanks!", "Your review was added.", "success");
         }
       });
+  };
+
+  const handleOpenWebsite = () => {
+    if (product && product.website) {
+      window.open(product.website, "_blank");
+    }
   };
 
   return (
@@ -95,13 +128,19 @@ const ProductDetails = () => {
         <img
           src={product.image}
           alt={product.name}
-          className="w-32 h-32 rounded-lg object-cover shadow-lg"
+          className="w-16 h-16 object-cover"
         />
         <div className="space-y-2">
-          <h1 className="text-4xl font-bold">{product.name}</h1>
+          <div onClick={handleOpenWebsite} style={{ cursor: "pointer" }}>
+            <h1 className="text-4xl font-bold hover:text-blue-500">
+              {product.name}
+            </h1>
+          </div>
           <p className="text-lg text-gray-600">{product.tagline}</p>
           <div className="flex items-center space-x-3 text-sm mt-3">
-            <span className="text-yellow-500 font-semibold">⭐ {avgRating}</span>
+            <span className="text-yellow-500 font-semibold">
+              ⭐ {avgRating}
+            </span>
             <span>•</span>
             <span>{reviews.length} reviews</span>
             <span>•</span>
@@ -170,7 +209,8 @@ const ProductDetails = () => {
           {product.pricing.premiumPlan && (
             <div className="mt-3">
               <p className="font-semibold">
-                Premium: ${product.pricing.premiumPlan.price} {product.pricing.premiumPlan.currency}/mo
+                Premium: ${product.pricing.premiumPlan.price}{" "}
+                {product.pricing.premiumPlan.currency}/mo
               </p>
               <ul className="list-disc list-inside text-gray-700 mt-2">
                 {product.pricing.premiumPlan.features.map((f, i) => (

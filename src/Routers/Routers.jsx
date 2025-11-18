@@ -15,6 +15,10 @@ import MyProducts from "../DashBoard/MyProducts/MyProducts";
 import UpdateProducts from "../DashBoard/UpdateProducts/UpdateProducts";
 import FAQ from "../Pages/FAQ/FAQ";
 import ProductReview from "../DashBoard/ProductReview/ProductReview";
+import ReportedContents from "../DashBoard/ReportContent/ReportContents";
+import UserHome from "../DashBoard/UserHome/UserHome";
+import UserManage from "../DashBoard/UserManage/UserManage";
+import AboutUs from "../Share/AboutUs/AboutUs";
 
 export const router = createBrowserRouter([
   {
@@ -43,6 +47,10 @@ export const router = createBrowserRouter([
         element: <FAQ></FAQ>
       },
       {
+        path: "/aboutUs",
+        element: <AboutUs></AboutUs>
+      },
+      {
         path: "/login",
         element: <Login></Login>,
       },
@@ -56,6 +64,10 @@ export const router = createBrowserRouter([
     path: "/dashBoard",
     element: <DashBoard></DashBoard>,
     children: [
+      {
+        path: "userHome",
+        element: <UserHome></UserHome>
+      },
       {
         path: "adminHome",
         element: <AdminHome></AdminHome>,
@@ -73,8 +85,16 @@ export const router = createBrowserRouter([
         element: <ProductReview></ProductReview>,
       },
       {
+        path: "reportedContents",
+        element: <ReportedContents></ReportedContents>
+      },
+      {
         path: "myProducts",
         element: <MyProducts></MyProducts>,
+      },
+      {
+        path: "usersManage",
+        element: <UserManage></UserManage>,
       },
       {
         path: "update-product/:id",

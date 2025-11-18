@@ -1,33 +1,29 @@
 import { useEffect, useState } from "react";
-import useAuth from "../Hook/useAuth";
-import useAxiosSecure from "../Hook/useAxiosSecure";
+import useAuth from "./useAuth";
+import useAxiosPublic from "./useAxiosPublic";
 
 const useAdmin = () => {
-  const { user } = useAuth();
-  const axiosSecure = useAxiosSecure();
+  const { user } = useAuth(); // Firebase user
+  const axiosPublic = useAxiosPublic();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isAdminPanding, setIsAdminPending] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (user?.email) {
-      axiosSecure
-        .get(`/users/admin/${user.email}`)
-        .then((res) => {
-          setIsAdmin(res.data?.admin === true);
-          setIsAdminPending(false);
+      axiosPublic.get(`/users/${user.email}`)
+        .then(res => {
+          setIsAdmin(res.data.role === "admin");
+          setLoading(false);
         })
-        .catch((err) => {
-          console.error("Admin check failed:", err);
+        .catch(err => {
+          console.error("Failed to check admin:", err);
           setIsAdmin(false);
-          setIsAdminPending(false);
+          setLoading(false);
         });
-    } else {
-      setIsAdmin(false);
-      setIsAdminPending(false);
     }
-  }, [user, axiosSecure]);
+  }, [user, axiosPublic]);
 
-  return [isAdmin, isAdminPanding];
+  return [isAdmin, loading];
 };
 
 export default useAdmin;

@@ -10,57 +10,66 @@ const SignUp = () => {
   const { CreateUser, updateUserProfile } = useAuth();
   const axiosPublic = useAxiosPublic();
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
 
   const onSubmit = (data) => {
-  CreateUser(data.email, data.password)
-    .then(result => {
-      const loggedUser = result.user;
-      console.log("Firebase user created:", loggedUser);
+    CreateUser(data.email, data.password)
+      .then((result) => {
+        const loggedUser = result.user;
+        console.log("Firebase user created:", loggedUser);
 
-      // update profile with name + photo
-      updateUserProfile(data.name, data.photo)
-        .then(() => {
-          const userInfo = {
-            name: data.name,
-            email: data.email,
-            photo: data.photo
-          };
+        // update profile with name + photo
+        updateUserProfile(data.name, data.photo)
+          .then(() => {
+            const userInfo = {
+              name: data.name,
+              email: data.email,
+              photo: data.photo,
+              role: "user",
+            };
 
-          axiosPublic.post('/users', userInfo)
-            .then((res) => {
-              if (res.data.insertedId) {
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: "You are successfully signed up!",
-                  showConfirmButton: false,
-                  timer: 1500
-                });
-                navigate('/');
-              }
-            })
-            .catch(err => {
-              console.error("DB insert failed:", err);
-              Swal.fire("Error", "Failed to save user in DB", "error");
-            });
-        })
-        .catch(err => {
-          console.error("Profile update error:", err);
-          Swal.fire("Error", "Failed to update profile", "error");
-        });
-    })
-    .catch(error => {
-      console.error("Sign up error:", error);
-      if (error.code === "auth/email-already-in-use") {
-        Swal.fire("Oops", "This email is already registered. Please log in instead.", "warning");
-        navigate("/login");
-      } else {
-        Swal.fire("Error", error.message, "error");
-      }
-    });
-};
-
+            axiosPublic
+              .post("/users", userInfo)
+              .then((res) => {
+                if (res.data.insertedId) {
+                  Swal.fire({
+                    position: "center",
+                    icon: "success",
+                    title: "You are successfully signed up!",
+                    showConfirmButton: false,
+                    timer: 1500,
+                  });
+                  navigate("/");
+                }
+              })
+              .catch((err) => {
+                console.error("DB insert failed:", err);
+                Swal.fire("Error", "Failed to save user in DB", "error");
+              });
+          })
+          .catch((err) => {
+            console.error("Profile update error:", err);
+            Swal.fire("Error", "Failed to update profile", "error");
+          });
+      })
+      .catch((error) => {
+        console.error("Sign up error:", error);
+        if (error.code === "auth/email-already-in-use") {
+          Swal.fire(
+            "Oops",
+            "This email is already registered. Please log in instead.",
+            "warning"
+          );
+          navigate("/login");
+        } else {
+          Swal.fire("Error", error.message, "error");
+        }
+      });
+  };
 
   return (
     <div
@@ -82,7 +91,6 @@ const SignUp = () => {
             Create an Account
           </h1>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
             <div>
               <label className="label text-sm font-semibold">Full Name</label>
               <input
@@ -147,11 +155,9 @@ const SignUp = () => {
               </p>
             </div>
 
-
             <button className="btn bg-blue-600 text-white w-full mt-2">
               Register
             </button>
-
 
             <div className="text-center mt-3 text-sm">
               Already have an account?{" "}

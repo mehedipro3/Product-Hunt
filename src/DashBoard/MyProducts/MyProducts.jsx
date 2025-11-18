@@ -70,13 +70,13 @@ const MyProducts = () => {
       {products.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center py-20">
           <img
-            src="https://cdni.iconscout.com/illustration/premium/thumb/empty-folder-illustration-download-in-svg-png-gif-file-formats--no-data-storage-box-lack-of-content-pack-files-folders-illustrations-5252783.png"
+            src="https://cdni.iconscout.com/illustration/premium/thumb/employee-is-unable-to-find-sensitive-data-illustration-svg-download-png-8062128.png"
             alt="No Data"
             className="w-56 mb-6"
           />
           <p className="text-gray-500 text-lg mb-4">You haven’t posted any products yet.</p>
           <Link
-            to="/add-product"
+            to="/dashboard/addProducts"
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg transition"
           >
             Post Your First Product

@@ -1,112 +1,105 @@
-import { useQuery } from '@tanstack/react-query'
-import useAxiosSecure from '../../Hook/useAxiosSecure'
-import { FaUsers } from "react-icons/fa";
-import { MdDelete } from "react-icons/md";
-import Swal from 'sweetalert2';
+import { useEffect, useState } from "react";
+import useAuth from "../../Hook/useAuth";
 
+const StatCard = ({ title, value, color }) => {
+  return (
+    <div className="p-6 bg-white/70 backdrop-blur-md shadow-md rounded-xl border hover:shadow-xl transition">
+      <h3 className="text-xl font-semibold text-gray-700">{title}</h3>
+      <p className={`text-4xl font-bold mt-3 ${color}`}>{value}</p>
+    </div>
+  );
+};
+
+const InfoCard = ({ title, children }) => {
+  return (
+    <div className="bg-white p-8 rounded-xl shadow-md border hover:shadow-lg transition">
+      <h3 className="text-2xl font-semibold mb-3">{title}</h3>
+      {children}
+    </div>
+  );
+};
 
 const AdminHome = () => {
+  const { user } = useAuth();
 
-  const axiosSecure = useAxiosSecure();
+  // Demo stats — replace with API data later
+  const [stats, setStats] = useState({
+    users: 0,
+    pending: 0,
+    reported: 0,
+  });
 
-  const { data: users = [], refetch } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      const res = await axiosSecure.get('/users');
-      return res.data;
-    }
-  })
+  // Animated Counter Effect
+  useEffect(() => {
+    const target = { users: 1200, pending: 42, reported: 12 };
+    const duration = 800;
 
-  const handleMakeAdmin = user => {
-    axiosSecure.patch(`/users/admin/${user._id}`)
-      .then(res => {
-        console.log(res.data);
-        if (res.data.modifiedCount > 0) {
-          refetch();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: `${user.name} is a Admin !!`,
-            showConfirmButton: false,
-            timer: 1500
-          });
+    const animate = (key, end) => {
+      let start = 0;
+      const step = Math.ceil(end / (duration / 20));
+      const interval = setInterval(() => {
+        start += step;
+        if (start >= end) {
+          start = end;
+          clearInterval(interval);
         }
-      })
+        setStats((prev) => ({ ...prev, [key]: start }));
+      }, 20);
+    };
 
-  }
+    animate("users", target.users);
+    animate("pending", target.pending);
+    animate("reported", target.reported);
+  }, []);
 
-  const handleDelete = id => {
-    console.log(id);
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!"
-    }).then((result) => {
-      if (result.isConfirmed) {
-        axiosSecure.delete(`/users/${id}`)
-          .then(res => {
-            if (res.data.deletedCount > 0) {
-              refetch();
-              Swal.fire({
-                title: "Deleted!",
-                text: "Your file has been deleted.",
-                icon: "success"
-              });
-
-            }
-          })
-
-      }
-    });
-
-  }
   return (
-    <div>
-      <div className='flex justify-evenly my-8'>
-        <h2 className='text-3xl'>All users</h2>
-        <h2 className='text-3xl'>Total users: {users.length}</h2>
+    <div className="px-6 py-8">
+      
+      {/* TOP HEADER */}
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-700 text-white p-10 rounded-3xl shadow-xl">
+        <h2 className="text-4xl font-extrabold tracking-wide">
+          Welcome Back,{" "}
+          <span className="text-yellow-300">{user?.displayName || "Admin"}</span>
+        </h2>
+        <p className="text-lg mt-3 opacity-90">
+          Monitor activities, review reports and maintain platform control.
+        </p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="table table-zebra">
-          {/* head */}
-          <thead>
-            <tr>
-              <th></th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              users.map((user, inx) => <tr key={user._key}>
-                <th>{inx + 1}</th>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>
-                  {user.role === 'admin' ? 'Admin' : <button
-                    onClick={() => handleMakeAdmin(user)}
-                    className="btn text-red-500 text-2xl"> <FaUsers></FaUsers>
-                  </button>
-                  }
-                </td>
-                <td>
-                  <button
-                    onClick={() => handleDelete(user._id)}
-                    className="btn text-red-500 text-2xl"> <MdDelete />
-                  </button>
-                </td>
-              </tr>)
 
-            }
+      {/* QUICK STATS */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+        <StatCard title="Total Users" value={stats.users} color="text-blue-600" />
+        <StatCard title="Pending Reviews" value={stats.pending} color="text-orange-500" />
+        <StatCard title="Reported Items" value={stats.reported} color="text-red-500" />
+      </div>
 
-          </tbody>
-        </table>
+      {/* INFORMATION CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
+
+        {/* Admin Profile */}
+        <InfoCard title="Admin Profile">
+          <p className="text-gray-700">
+            <span className="font-medium">Name:</span> {user?.displayName}
+          </p>
+          <p className="text-gray-700 mt-2">
+            <span className="font-medium">Email:</span> {user?.email}
+          </p>
+          <p className="text-gray-700 mt-2">
+            <span className="font-medium">Role:</span>{" "}
+            <span className="text-indigo-600 font-semibold">Administrator</span>
+          </p>
+        </InfoCard>
+
+        {/* Platform Overview */}
+        <InfoCard title="Platform Overview">
+          <ul className="text-gray-700 space-y-2 leading-relaxed">
+            <li>• Approve and manage submitted content</li>
+            <li>• Oversee user roles and permissions</li>
+            <li>• Review and control reported content</li>
+            <li>• Maintain featured and highlighted products</li>
+          </ul>
+        </InfoCard>
+
       </div>
     </div>
   );

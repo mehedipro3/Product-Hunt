@@ -4,9 +4,18 @@ import { AiOutlineProduct } from "react-icons/ai";
 import { GiShoppingCart } from "react-icons/gi";
 import { FaHome, FaList, FaSearch, FaUser, FaVoicemail } from "react-icons/fa";
 import { FiCheckSquare } from "react-icons/fi";
+import useAdmin from "../Hook/useAdmin";
 
 const Dashboard = () => {
-  const isAdmin = true;
+  const [isAdmin, loading] = useAdmin();
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        Loading...
+      </div>
+    );
+  }
 
   const navLinkClasses = ({ isActive }) =>
     `flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${
@@ -55,7 +64,7 @@ const Dashboard = () => {
                 </NavLink>
               </li>
               <li>
-                <NavLink to="/dashboard/users" className={navLinkClasses}>
+                <NavLink to="/dashboard/usersManage" className={navLinkClasses}>
                   <FaUser /> All Users manage
                 </NavLink>
               </li>
